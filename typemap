@@ -1,0 +1,9 @@
+Dirfd	T_DIRFD
+
+INPUT
+T_DIRFD
+	get_dirfd($var)
+
+OUTPUT
+T_DIRFD
+	$var not implemented
