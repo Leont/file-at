@@ -6,17 +6,17 @@
 #include "perl.h"
 #include "XSUB.h"
 
-static SV* S_io_fdopen(pTHX_ int fd) {
+static SV* S_io_fdopen(pTHX_ int fd, bool write) {
 	PerlIO* pio = PerlIO_fdopen(fd, "r");
 	GV* gv = newGVgen("Symbol");
 	SV* ret = newRV_noinc((SV*)gv);
 	IO* io = GvIOn(gv);
-	IoTYPE(io) = '<';
+	IoTYPE(io) = write ? '>' : '<';
 	IoIFP(io) = pio;
 	IoOFP(io) = pio;
 	return ret;
 }
-#define io_fdopen(fd) S_io_fdopen(aTHX_ fd)
+#define io_fdopen(fd, write) S_io_fdopen(aTHX_ fd, write)
 
 static int S_get_dirfd(pTHX_ SV* handle, const char* name) {
 	IO* io;
@@ -93,7 +93,7 @@ sysopenat(dirhandle, pathname, flags, mode = 0600)
 	ret = openat(dirfd, pathname, flags, mode);
 	if (ret == -1)
 		XSRETURN_EMPTY;
-	RETVAL = io_fdopen(ret);
+	RETVAL = io_fdopen(ret, flags & (O_WRONLY | O_RDWR));
 	OUTPUT:
 		RETVAL
 
