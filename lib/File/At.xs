@@ -78,7 +78,7 @@ BOOT:
 	constant(AT_REMOVEDIR);
 
 SV*
-sysopenat(dirhandle, pathname, flags, mode = 0600)
+openat(dirhandle, pathname, flags, mode = 0600)
 	SV* dirhandle;
 	const char* pathname
 	int flags;
@@ -86,7 +86,7 @@ sysopenat(dirhandle, pathname, flags, mode = 0600)
 	PREINIT:
 		int dirfd, ret;
 	CODE:
-	dirfd = get_dirfd(dirhandle, "sysopenat");
+	dirfd = get_dirfd(dirhandle, "openat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	ret = openat(dirfd, pathname, flags, mode);
