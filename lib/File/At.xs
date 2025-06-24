@@ -83,7 +83,6 @@ sysopenat(dirhandle, pathname, flags, mode = 0600)
 	const char* pathname
 	int flags;
 	int mode;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd, ret;
 	CODE:
@@ -101,7 +100,6 @@ const char*
 readlinkat(dirhandle, pathname)
 	SV* dirhandle;
 	const char* pathname
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd, ret;
 		char destination[PATH_MAX];
@@ -122,7 +120,6 @@ faccessat(dirhandle, pathname, mode, flags = 0)
 	const char* pathname
 	int mode;
 	int flags;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -140,7 +137,6 @@ unlinkat(dirhandle, pathname, flags = 0)
 	SV* dirhandle;
 	const char* pathname
 	int flags;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -159,7 +155,6 @@ fchmodat(dirhandle, pathname, mode, flags = 0)
 	const char* pathname
 	short mode;
 	int flags;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -179,7 +174,6 @@ fchownat(dirhandle, pathname, uid, gid, flags = 0)
 	int uid;
 	int gid;
 	int flags
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -195,7 +189,6 @@ mkdirat(dirhandle, pathname, flags = 0)
 	SV* dirhandle;
 	const char* pathname
 	int flags;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -213,7 +206,6 @@ linkat(dirhandle_from, pathname_from, dirhandle_to, pathname_to, flags = 0)
 	SV* dirhandle_to;
 	const char* pathname_to;
 	int flags;
-	PROTOTYPE: *$*$$
 	PREINIT:
 		int dirfd_from, dirfd_to;
 	CODE:
@@ -230,7 +222,6 @@ symlinkat(pathname_from, dirhandle_to, pathname_to)
 	const char* pathname_from;
 	SV* dirhandle_to;
 	const char* pathname_to;
-	PROTOTYPE: $*$$
 	PREINIT:
 		int dirfd_to;
 	CODE:
@@ -247,7 +238,6 @@ renameat(dirhandle_from, pathname_from, dirhandle_to, pathname_to)
 	const char* pathname_from
 	SV* dirhandle_to;
 	const char* pathname_to;
-	PROTOTYPE: $*$
 	PREINIT:
 		int dirfd_from, dirfd_to;
 	CODE:
@@ -265,7 +255,6 @@ mknodat(dirhandle, pathname, mode, dev)
 	const char* pathname
 	short mode;
 	int dev;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -283,7 +272,6 @@ mkfifoat(dirhandle, pathname, mode)
 	SV* dirhandle;
 	const char* pathname
 	short mode;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 	CODE:
@@ -303,7 +291,6 @@ utimensat(dirhandle, pathname, atime_nv, mtime_nv, flags = 0)
 	SV* atime_nv;
 	SV* mtime_nv;
 	int flags;
-	PROTOTYPE: *@
 	PREINIT:
 		int dirfd;
 		struct timespec time_spec[2];
