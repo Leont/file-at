@@ -72,7 +72,7 @@ const char* readlinkat(Dirfd dir_fd, const char* pathname)
 	char destination[PATH_MAX];
 	int ret = readlinkat(dir_fd, pathname, destination, sizeof destination);
 	if (ret == -1)
-		XSRETURN_EMPTY;
+		XSRETURN_UNDEF;
 	RETVAL = destination;
 	OUTPUT:
 		RETVAL	
