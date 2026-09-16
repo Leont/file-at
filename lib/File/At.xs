@@ -18,10 +18,6 @@ static SV* S_io_fdopen(pTHX_ int fd, bool write) {
 }
 #define io_fdopen(fd, write) S_io_fdopen(aTHX_ fd, write)
 
-/*
- * faccessat, fchmodat, fchownat, fstatat, linkat, mkdirat, mknodat, readlinkat, renameat, symlinkat, unlinkat, utimensat, mkfifoat
- */
-
 typedef int Dirfd;
 typedef int SysRet;
 
@@ -59,23 +55,21 @@ BOOT:
 	constant(AT_REMOVEDIR);
 
 SV* openat(Dirfd dir_fd, const char* pathname, int flags, int mode = 0600)
-	CODE:
+CODE:
 	int ret = openat(dir_fd, pathname, flags, mode);
 	if (ret == -1)
 		XSRETURN_UNDEF;
 	RETVAL = io_fdopen(ret, flags & (O_WRONLY | O_RDWR));
-	OUTPUT:
-		RETVAL
+OUTPUT: RETVAL
 
 const char* readlinkat(Dirfd dir_fd, const char* pathname)
-	CODE:
+CODE:
 	char destination[PATH_MAX];
 	int ret = readlinkat(dir_fd, pathname, destination, sizeof destination);
 	if (ret == -1)
 		XSRETURN_UNDEF;
 	RETVAL = destination;
-	OUTPUT:
-		RETVAL	
+OUTPUT: RETVAL
 
 SysRet faccessat(Dirfd dir_fd, const char* pathname, int mode, int flags = 0)
 
