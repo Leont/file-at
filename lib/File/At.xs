@@ -35,29 +35,6 @@ static int S_get_dirfd(pTHX_ SV* handle, const char* name) {
  * faccessat, fchmodat, fchownat, fstatat, linkat, mkdirat, mknodat, readlinkat, renameat, symlinkat, unlinkat, utimensat, mkfifoat
  */
 
-#define NANO_SECONDS 1000000000
-
-static NV timespec_to_nv(struct timespec* time) {
-	return time->tv_sec + time->tv_nsec / (double)NANO_SECONDS;
-}
-
-static void S_sv_to_timespec(pTHX_ SV* input_sv, struct timespec* output) {
-	if (!SvOK(input_sv)) {
-		output->tv_sec  = 0;
-		output->tv_nsec = UTIME_OMIT;
-	}
-	else if(SvPOK(input_sv) && strEQ(SvPV_nolen(input_sv), "now")) {
-		output->tv_sec  = 0;
-		output->tv_nsec = UTIME_NOW;
-	}
-	else {
-		NV input = SvNV(input_sv);
-		output->tv_sec  = (time_t) floor(input);
-		output->tv_nsec = (long) ((input - output->tv_sec) * NANO_SECONDS);
-	}
-}
-#define sv_to_timespec(input, output) S_sv_to_timespec(aTHX_ input, output)
-
 typedef int Dirfd;
 typedef int SysRet;
 
@@ -204,14 +181,12 @@ int mkfifoat(SV* dirhandle, const char* pathname, int mode)
 	OUTPUT:
 		RETVAL
 
-int utimensat(SV* dirhandle, const char* pathname, SV* atime_nv, SV* mtime_nv, int flags = 0)
+int utimensat(SV* dirhandle, const char* pathname, struct timespec atime, struct timespec mtime, int flags = 0)
 	CODE:
 	int dirfd = get_dirfd(dirhandle, "utimensat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
-	struct timespec time_spec[2];
-	sv_to_timespec(atime_nv, &time_spec[0]);
-	sv_to_timespec(mtime_nv, &time_spec[1]);
+	struct timespec time_spec[2] = { atime, mtime };
 	RETVAL = utimensat(dirfd, pathname, time_spec, flags);
 	
 	if (RETVAL == -1)
