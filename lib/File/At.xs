@@ -77,53 +77,34 @@ BOOT:
 #endif
 	constant(AT_REMOVEDIR);
 
-SV*
-openat(dirhandle, pathname, flags, mode = 0600)
-	SV* dirhandle;
-	const char* pathname
-	int flags;
-	int mode;
-	PREINIT:
-		int dirfd, ret;
+SV* openat(SV* dirhandle, const char* pathname, int flags, int mode = 0600)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "openat");
+	int dirfd = get_dirfd(dirhandle, "openat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
-	ret = openat(dirfd, pathname, flags, mode);
+	int ret = openat(dirfd, pathname, flags, mode);
 	if (ret == -1)
 		XSRETURN_EMPTY;
 	RETVAL = io_fdopen(ret, flags & (O_WRONLY | O_RDWR));
 	OUTPUT:
 		RETVAL
 
-const char*
-readlinkat(dirhandle, pathname)
-	SV* dirhandle;
-	const char* pathname
-	PREINIT:
-		int dirfd, ret;
-		char destination[PATH_MAX];
+const char* readlinkat(SV* dirhandle, const char* pathname)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "readlinkat");
+	char destination[PATH_MAX];
+	int dirfd = get_dirfd(dirhandle, "readlinkat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
-	ret = readlinkat(dirfd, pathname, destination, sizeof destination);
+	int ret = readlinkat(dirfd, pathname, destination, sizeof destination);
 	if (ret == -1)
 		XSRETURN_EMPTY;
 	RETVAL = destination;
 	OUTPUT:
 		RETVAL	
 
-int
-faccessat(dirhandle, pathname, mode, flags = 0)
-	SV* dirhandle;
-	const char* pathname
-	int mode;
-	int flags;
-	PREINIT:
-		int dirfd;
+int faccessat(SV* dirhandle, const char* pathname, int mode, int flags = 0)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "faccessat");
+	int dirfd = get_dirfd(dirhandle, "faccessat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = faccessat(dirfd, pathname, mode, flags);
@@ -132,15 +113,9 @@ faccessat(dirhandle, pathname, mode, flags = 0)
 	OUTPUT:
 		RETVAL
 
-int
-unlinkat(dirhandle, pathname, flags = 0)
-	SV* dirhandle;
-	const char* pathname
-	int flags;
-	PREINIT:
-		int dirfd;
+int unlinkat(SV* dirhandle, const char* pathname, int flags = 0)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "unlinkat");
+	int dirfd = get_dirfd(dirhandle, "unlinkat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = unlinkat(dirfd, pathname, flags);
@@ -149,16 +124,9 @@ unlinkat(dirhandle, pathname, flags = 0)
 	OUTPUT:
 		RETVAL
 
-int
-fchmodat(dirhandle, pathname, mode, flags = 0)
-	SV* dirhandle;
-	const char* pathname
-	short mode;
-	int flags;
-	PREINIT:
-		int dirfd;
+int fchmodat(SV* dirhandle, const char* pathname, int mode, int flags = 0)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "fchmodat");
+	int dirfd = get_dirfd(dirhandle, "fchmodat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = fchmodat(dirfd, pathname, mode, flags);
@@ -167,98 +135,56 @@ fchmodat(dirhandle, pathname, mode, flags = 0)
 	OUTPUT:
 		RETVAL
 
-int
-fchownat(dirhandle, pathname, uid, gid, flags = 0)
-	SV* dirhandle;
-	const char* pathname
-	int uid;
-	int gid;
-	int flags
-	PREINIT:
-		int dirfd;
+int fchownat(SV* dirhandle, const char* pathname, int uid, int gid, int flags = 0)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "fchownat");
+	int dirfd = get_dirfd(dirhandle, "fchownat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = fchownat(dirfd, pathname, uid, gid, flags);
 	OUTPUT:
 		RETVAL
 
-SysRet
-mkdirat(dirhandle, pathname, flags = 0)
-	SV* dirhandle;
-	const char* pathname
-	int flags;
-	PREINIT:
-		int dirfd;
+SysRet mkdirat(SV* dirhandle, const char* pathname, int flags = 0)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "mkdirat");
+	int dirfd = get_dirfd(dirhandle, "mkdirat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = mkdirat(dirfd, pathname, flags);
 	OUTPUT:
 		RETVAL
 
-int
-linkat(dirhandle_from, pathname_from, dirhandle_to, pathname_to, flags = 0)
-	SV* dirhandle_from;
-	const char* pathname_from
-	SV* dirhandle_to;
-	const char* pathname_to;
-	int flags;
-	PREINIT:
-		int dirfd_from, dirfd_to;
+int linkat(SV* dirhandle_from, const char* pathname_from, SV* dirhandle_to, const char* pathname_to, int flags = 0)
 	CODE:
-	dirfd_from = get_dirfd(dirhandle_from, "linkat");
-	dirfd_to = get_dirfd(dirhandle_to, "linkat");
+	int dirfd_from = get_dirfd(dirhandle_from, "linkat");
+	int dirfd_to = get_dirfd(dirhandle_to, "linkat");
 	if (dirfd_from == -1 || dirfd_to == -1)
 		XSRETURN_EMPTY;
 	RETVAL = linkat(dirfd_from, pathname_from, dirfd_to, pathname_to, flags);
 	OUTPUT:
 		RETVAL
 
-int
-symlinkat(pathname_from, dirhandle_to, pathname_to)
-	const char* pathname_from;
-	SV* dirhandle_to;
-	const char* pathname_to;
-	PREINIT:
-		int dirfd_to;
+int symlinkat(const char* pathname_from, SV* dirhandle_to, const char* pathname_to)
 	CODE:
-	dirfd_to = get_dirfd(dirhandle_to, "symlinkat");
+	int dirfd_to = get_dirfd(dirhandle_to, "symlinkat");
 	if (dirfd_to == -1)
 		XSRETURN_EMPTY;
 	RETVAL = symlinkat(pathname_from, dirfd_to, pathname_to);
 	OUTPUT:
 		RETVAL
 
-int
-renameat(dirhandle_from, pathname_from, dirhandle_to, pathname_to)
-	SV* dirhandle_from;
-	const char* pathname_from
-	SV* dirhandle_to;
-	const char* pathname_to;
-	PREINIT:
-		int dirfd_from, dirfd_to;
+int renameat(SV* dirhandle_from, const char* pathname_from, SV* dirhandle_to, const char* pathname_to)
 	CODE:
-	dirfd_from = get_dirfd(dirhandle_from, "renameat");
-	dirfd_to = get_dirfd(dirhandle_to, "renameat");
+	int dirfd_from = get_dirfd(dirhandle_from, "renameat");
+	int dirfd_to = get_dirfd(dirhandle_to, "renameat");
 	if (dirfd_from == -1 || dirfd_to == -1)
 		XSRETURN_EMPTY;
 	RETVAL = renameat(dirfd_from, pathname_from, dirfd_to, pathname_to);
 	OUTPUT:
 		RETVAL
 
-int
-mknodat(dirhandle, pathname, mode, dev)
-	SV* dirhandle;
-	const char* pathname
-	short mode;
-	int dev;
-	PREINIT:
-		int dirfd;
+int mknodat(SV* dirhandle, const char* pathname, int mode, int dev)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "mknodat");
+	int dirfd = get_dirfd(dirhandle, "mknodat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = mknodat(dirfd, pathname, mode, dev);
@@ -267,15 +193,9 @@ mknodat(dirhandle, pathname, mode, dev)
 	OUTPUT:
 		RETVAL
 
-int
-mkfifoat(dirhandle, pathname, mode)
-	SV* dirhandle;
-	const char* pathname
-	short mode;
-	PREINIT:
-		int dirfd;
+int mkfifoat(SV* dirhandle, const char* pathname, int mode)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "mkfifoat");
+	int dirfd = get_dirfd(dirhandle, "mkfifoat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
 	RETVAL = mkfifoat(dirfd, pathname, mode);
@@ -284,20 +204,12 @@ mkfifoat(dirhandle, pathname, mode)
 	OUTPUT:
 		RETVAL
 
-int
-utimensat(dirhandle, pathname, atime_nv, mtime_nv, flags = 0)
-	SV* dirhandle;
-	const char* pathname
-	SV* atime_nv;
-	SV* mtime_nv;
-	int flags;
-	PREINIT:
-		int dirfd;
-		struct timespec time_spec[2];
+int utimensat(SV* dirhandle, const char* pathname, SV* atime_nv, SV* mtime_nv, int flags = 0)
 	CODE:
-	dirfd = get_dirfd(dirhandle, "utimensat");
+	int dirfd = get_dirfd(dirhandle, "utimensat");
 	if (dirfd == -1)
 		XSRETURN_EMPTY;
+	struct timespec time_spec[2];
 	sv_to_timespec(atime_nv, &time_spec[0]);
 	sv_to_timespec(mtime_nv, &time_spec[1]);
 	RETVAL = utimensat(dirfd, pathname, time_spec, flags);
