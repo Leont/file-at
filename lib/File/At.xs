@@ -62,7 +62,7 @@ SV* openat(Dirfd dir_fd, const char* pathname, int flags, int mode = 0600)
 	CODE:
 	int ret = openat(dir_fd, pathname, flags, mode);
 	if (ret == -1)
-		XSRETURN_EMPTY;
+		XSRETURN_UNDEF;
 	RETVAL = io_fdopen(ret, flags & (O_WRONLY | O_RDWR));
 	OUTPUT:
 		RETVAL
@@ -77,83 +77,27 @@ const char* readlinkat(Dirfd dir_fd, const char* pathname)
 	OUTPUT:
 		RETVAL	
 
-int faccessat(Dirfd dir_fd, const char* pathname, int mode, int flags = 0)
-	CODE:
-	RETVAL = faccessat(dir_fd, pathname, mode, flags);
-	if (RETVAL == -1)
-		XSRETURN_EMPTY;
-	OUTPUT:
-		RETVAL
+SysRet faccessat(Dirfd dir_fd, const char* pathname, int mode, int flags = 0)
 
-int unlinkat(Dirfd dir_fd, const char* pathname, int flags = 0)
-	CODE:
-	RETVAL = unlinkat(dir_fd, pathname, flags);
-	if (RETVAL == -1)
-		XSRETURN_EMPTY;
-	OUTPUT:
-		RETVAL
+SysRet unlinkat(Dirfd dir_fd, const char* pathname, int flags = 0)
 
-int fchmodat(Dirfd dir_fd, const char* pathname, int mode, int flags = 0)
-	CODE:
-	RETVAL = fchmodat(dir_fd, pathname, mode, flags);
-	if (RETVAL == -1)
-		XSRETURN_EMPTY;
-	OUTPUT:
-		RETVAL
+SysRet fchmodat(Dirfd dir_fd, const char* pathname, int mode, int flags = 0)
 
-int fchownat(Dirfd dir_fd, const char* pathname, int uid, int gid, int flags = 0)
-	CODE:
-	RETVAL = fchownat(dir_fd, pathname, uid, gid, flags);
-	OUTPUT:
-		RETVAL
+SysRet fchownat(Dirfd dir_fd, const char* pathname, int uid, int gid, int flags = 0)
 
 SysRet mkdirat(Dirfd dir_fd, const char* pathname, int flags = 0)
-	CODE:
-	RETVAL = mkdirat(dir_fd, pathname, flags);
-	OUTPUT:
-		RETVAL
 
-int linkat(Dirfd dir_fd_from, const char* pathname_from, Dirfd dir_fd_to, const char* pathname_to, int flags = 0)
-	CODE:
-	RETVAL = linkat(dir_fd_from, pathname_from, dir_fd_to, pathname_to, flags);
-	OUTPUT:
-		RETVAL
+SysRet linkat(Dirfd dir_fd_from, const char* pathname_from, Dirfd dir_fd_to, const char* pathname_to, int flags = 0)
 
-int symlinkat(const char* pathname_from, Dirfd dir_fd_to, const char* pathname_to)
-	CODE:
-	RETVAL = symlinkat(pathname_from, dir_fd_to, pathname_to);
-	OUTPUT:
-		RETVAL
+SysRet symlinkat(const char* pathname_from, Dirfd dir_fd_to, const char* pathname_to)
 
-int renameat(Dirfd dir_fd_from, const char* pathname_from, Dirfd dir_fd_to, const char* pathname_to)
-	CODE:
-	RETVAL = renameat(dir_fd_from, pathname_from, dir_fd_to, pathname_to);
-	OUTPUT:
-		RETVAL
+SysRet renameat(Dirfd dir_fd_from, const char* pathname_from, Dirfd dir_fd_to, const char* pathname_to)
 
-int mknodat(Dirfd dir_fd, const char* pathname, int mode, int dev)
-	CODE:
-	RETVAL = mknodat(dir_fd, pathname, mode, dev);
-	if (RETVAL == -1)
-		XSRETURN_EMPTY;
-	OUTPUT:
-		RETVAL
+SysRet mknodat(Dirfd dir_fd, const char* pathname, int mode, int dev)
 
-int mkfifoat(Dirfd dir_fd, const char* pathname, int mode)
-	CODE:
-	RETVAL = mkfifoat(dir_fd, pathname, mode);
-	if (RETVAL == -1)
-		XSRETURN_EMPTY;
-	OUTPUT:
-		RETVAL
+SysRet mkfifoat(Dirfd dir_fd, const char* pathname, int mode)
 
-int utimensat(Dirfd dir_fd, const char* pathname, struct timespec atime, struct timespec mtime, int flags = 0)
-	CODE:
+SysRet utimensat(Dirfd dir_fd, const char* pathname, struct timespec atime, struct timespec mtime, int flags = 0)
+INIT:
 	struct timespec time_spec[2] = { atime, mtime };
-	RETVAL = utimensat(dir_fd, pathname, time_spec, flags);
-	
-	if (RETVAL == -1)
-		XSRETURN_EMPTY;
-	OUTPUT:
-		RETVAL
-
+C_ARGS: dir_fd, pathname, time_spec, flags
