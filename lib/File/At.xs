@@ -62,7 +62,7 @@ BOOT:
 	constant(AT_EACCESS);
 	constant(AT_REMOVEDIR);
 
-SV* openat(Dirfd dir_fd, const char* pathname, int flags, int mode = 0600)
+SV* openat(Dirfd dir_fd, const char* pathname, int flags, int mode = 0666)
 CODE:
 	int ret = openat(dir_fd, pathname, flags, mode);
 	if (ret == -1)
@@ -70,7 +70,7 @@ CODE:
 	RETVAL = io_fdopen(ret, flags & (O_WRONLY | O_RDWR));
 OUTPUT: RETVAL
 
-SV* opendirat(Dirfd dir_fd, const char* pathname, int flags = O_RDONLY, int mode = 0600)
+SV* opendirat(Dirfd dir_fd, const char* pathname, int flags = O_RDONLY, int mode = 0666)
 CODE:
 	int fd = openat(dir_fd, pathname, flags | O_DIRECTORY, mode);
 	if (fd == -1)
