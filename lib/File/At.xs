@@ -9,7 +9,8 @@
 static SV* S_io_fdopen(pTHX_ int fd, bool write) {
 	PerlIO* pio = PerlIO_fdopen(fd, "r");
 	GV* gv = newGVgen("Symbol");
-	SV* ret = newRV_noinc((SV*)gv);
+	SV* ret = newRV_inc((SV*)gv);
+	hv_delete(GvSTASH(gv), GvNAME(gv), GvNAMELEN(gv), G_DISCARD);
 	IO* io = GvIOn(gv);
 	IoTYPE(io) = write ? '>' : '<';
 	IoIFP(io) = pio;
