@@ -60,9 +60,6 @@ BOOT:
 	constant(AT_SYMLINK_FOLLOW);
 #endif
 	constant(AT_EACCESS);
-#ifdef AT_NO_AUTOMOUNT
-	constant(AT_NO_AUTOMOUNT);
-#endif
 	constant(AT_REMOVEDIR);
 
 SV* openat(Dirfd dir_fd, const char* pathname, int flags, int mode = 0600)
