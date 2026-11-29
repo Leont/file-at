@@ -8,7 +8,7 @@
 
 static SV* S_io_fdopen(pTHX_ int fd, bool write) {
 	PerlIO* pio = PerlIO_fdopen(fd, "r");
-	GV* gv = newGVgen("Symbol");
+	GV* gv = newGVgen("File::At");
 	SV* ret = newRV_inc((SV*)gv);
 	hv_delete(GvSTASH(gv), GvNAME(gv), GvNAMELEN(gv), G_DISCARD);
 	IO* io = GvIOn(gv);
@@ -18,6 +18,16 @@ static SV* S_io_fdopen(pTHX_ int fd, bool write) {
 	return ret;
 }
 #define io_fdopen(fd, write) S_io_fdopen(aTHX_ fd, write)
+
+static SV* S_io_fdopendir(pTHX_ DIR* dir) {
+	GV* gv = newGVgen("File::At");
+	SV* ret = newRV_inc((SV*)gv);
+	hv_delete(GvSTASH(gv), GvNAME(gv), GvNAMELEN(gv), G_DISCARD);
+	IO* io = GvIOn(gv);
+	IoDIRP(io) = dir;
+	return ret;
+}
+#define io_fdopendir(fd) S_io_fdopendir(aTHX_ fd)
 
 typedef int Dirfd;
 typedef int SysRet;
@@ -61,6 +71,17 @@ CODE:
 	if (ret == -1)
 		XSRETURN_UNDEF;
 	RETVAL = io_fdopen(ret, flags & (O_WRONLY | O_RDWR));
+OUTPUT: RETVAL
+
+SV* opendirat(Dirfd dir_fd, const char* pathname, int flags = O_RDONLY, int mode = 0600)
+CODE:
+	int fd = openat(dir_fd, pathname, flags | O_DIRECTORY, mode);
+	if (fd == -1)
+		XSRETURN_UNDEF;
+	DIR* dir = fdopendir(fd);
+	if (!dir)
+		XSRETURN_UNDEF;
+	RETVAL = io_fdopendir(dir);
 OUTPUT: RETVAL
 
 const char* readlinkat(Dirfd dir_fd, const char* pathname)
